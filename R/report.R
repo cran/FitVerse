@@ -26,7 +26,7 @@
 #   University of the South Pacific, Fiji
 #
 # Package : FitVerse
-# Version : 1.0-1
+# Version : 1.0-5
 # Date    : 2026-06-17
 # License : GPL (>= 3)
 # ============================================================
@@ -68,6 +68,7 @@ utils::globalVariables(c("emp", "theor"))
 #' }
 generate_report <- function(fit,
                              output_file = NULL,
+                             file        = NULL,
                              title       = "FitVerse: Distribution Fitting Report",
                              author      = "",
                              boot        = NULL,
@@ -75,6 +76,9 @@ generate_report <- function(fit,
                              open        = TRUE) {
 
   stopifnot(inherits(fit, "fitverse"))
+
+  # Support legacy 'file' argument as alias for 'output_file'
+  if (is.null(output_file) && !is.null(file)) output_file <- file
 
   if (is.null(output_file))
     output_file <- file.path(tempdir(), "fitverse_report.html")

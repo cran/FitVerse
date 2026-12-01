@@ -34,11 +34,11 @@ if (requireNamespace("FitVerse", quietly = TRUE)) {
   app_dir <- dirname(normalizePath("app.R", mustWork = FALSE))
 
   # On shinyapps.io the R source is bundled inside pkg/R/
-  # Locally it falls back to the sibling FitVerse 1.0-1/R/ folder
+  # Locally it falls back to the sibling FitVerse 1.0-5/R/ folder
   pkg_r <- if (.is_deployed) {
     normalizePath(file.path(app_dir, "pkg", "R"), mustWork = FALSE)
   } else {
-    normalizePath(file.path(app_dir, "..", "FitVerse 1.0-1", "R"), mustWork = FALSE)
+    normalizePath(file.path(app_dir, "..", "FitVerse 1.0-5", "R"), mustWork = FALSE)
   }
 
   if (dir.exists(pkg_r)) {

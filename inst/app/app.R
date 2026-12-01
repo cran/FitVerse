@@ -2506,7 +2506,7 @@ ui <- bslib::page_navbar(
                 class = "mb-0",
                 "Reddy, K.G. & Khan, M.G.M. (2026). ",
                 tags$em("FitVerse: Parametric Distribution Fitting and Analysis."),
-                " R package version 1.0-2."
+                " R package version 1.0-5."
               )
             ),
             tags$h6(shiny::icon("link", class = "me-1"), "Links"),
@@ -2624,7 +2624,7 @@ ui <- bslib::page_navbar(
   # Trailing nav spacer + version badge
   bslib::nav_spacer(),
   bslib::nav_item(
-    tags$span("v1.0-3",
+    tags$span("v1.0-5",
               style = "color:#aecbea; font-size:0.75rem; padding:8px 4px;")
   )
 )

@@ -21,7 +21,7 @@
 #   University of the South Pacific, Fiji
 #
 # Package : FitVerse
-# Version : 1.0-1
+# Version : 1.0-5
 # Date    : 2026-06-17
 # License : GPL (>= 3)
 # ============================================================
@@ -181,7 +181,7 @@ bootstrap_ci <- function(fit,
       rl_mat <- do.call(rbind, boot_rl)
 
       rl_ci <- data.frame(
-        T               = return_periods,
+        return_period   = return_periods,
         return_level    = do.call(q_fun, c(list(p = probs),
                                            as.list(best$params))),
         lower           = apply(rl_mat, 2,

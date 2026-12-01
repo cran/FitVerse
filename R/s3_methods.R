@@ -21,7 +21,7 @@
 #   University of the South Pacific, Fiji
 #
 # Package : FitVerse
-# Version : 1.0-3
+# Version : 1.0-5
 # Date    : 2026-11-13
 # License : GPL (>= 3)
 # ============================================================
@@ -80,13 +80,27 @@ print.fitverse <- function(x, ...) {
 #' @method summary fitverse
 #' @noRd
 summary.fitverse <- function(object, top_n = 10L, ...) {
-  tbl <- head(object$ranking, top_n)
+  tbl      <- head(object$ranking, top_n)
+  best     <- object$best_fit
+  entry    <- get_dist_entry(best$dist_key)
   out <- structure(
     list(
       object       = object,
       top_n        = top_n,
       data_summary = object$data_summary,
-      ranking      = tbl
+      ranking      = tbl,
+      # Convenience accessors matching documented usage patterns
+      best_dist    = list(
+        distribution = entry$display_name,
+        method       = best$method,
+        params       = best$params,
+        loglik       = best$loglik,
+        aic          = best$aic,
+        bic          = best$bic,
+        n_params     = best$n_params,
+        converged    = best$converged
+      ),
+      gof          = best$gof
     ),
     class = "fitverse_summary"
   )
@@ -275,7 +289,7 @@ all_fits <- function(object, ...) UseMethod("all_fits")
 #' @method all_fits fitverse
 #' @noRd
 all_fits.fitverse <- function(object, ...) {
-  object$fits
+  object$all_fits
 }
 
 
