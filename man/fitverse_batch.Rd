@@ -112,9 +112,13 @@ An S3 object of class \code{"fitverse_batch"} with elements:
 
 \examples{
 \donttest{
-# Fit all numeric columns of the airquality dataset
+# Fit selected numeric columns of the airquality dataset using a small
+# distribution family set for speed
 data(airquality)
 batch <- fitverse_batch(airquality,
+                        cols    = c("Ozone", "Temp"),
+                        dists   = c("normal", "gamma", "lognormal",
+                                    "weibull", "loglogistic"),
                         method  = "MLE",
                         verbose = FALSE)
 print(batch)

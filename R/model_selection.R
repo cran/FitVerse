@@ -39,12 +39,16 @@
 #'
 #' @param fits      Named list of fit-result lists (from fit_mle/mom/lmom).
 #' @param criterion Character, either "AIC" (default) or "BIC".
+#' @param dedup     Logical (default TRUE).  When TRUE, only the best-ranked
+#'   method is retained for each distribution (one row per dist_key).  Set
+#'   FALSE to keep all method variants in the table, e.g. for multi-method
+#'   comparisons in replication scripts.
 #' @return A data frame ranked by GoF tier then AIC/BIC (GoF composite score
 #'   as final tiebreaker), with columns: Rank, Distribution, Method, N_params,
 #'   LogLik, AIC, Delta_AIC, BIC, Delta_BIC, KS_p, AD_p, ChiSq_p,
 #'   GoF_group, Converged, dist_key
 #' @keywords internal
-build_ranking_table <- function(fits, criterion = "AIC") {
+build_ranking_table <- function(fits, criterion = "AIC", dedup = TRUE) {
 
   if (length(fits) == 0)
     stop("No successful fits to rank.", call. = FALSE)
@@ -197,7 +201,10 @@ build_ranking_table <- function(fits, criterion = "AIC") {
   # ensures the density overlay shows three distinct distributions.
   # Users who want to compare estimation methods for a specific distribution
   # can re-run with that method explicitly selected (MLE / MOM / LMOM).
-  if (anyDuplicated(tbl$dist_key)) {
+  #
+  # Set dedup = FALSE to suppress this step (e.g., for multi-method tables
+  # in replication scripts where all method variants must be shown).
+  if (dedup && anyDuplicated(tbl$dist_key)) {
     tbl       <- tbl[!duplicated(tbl$dist_key), ]
     tbl$Rank  <- seq_len(nrow(tbl))
   }

@@ -293,6 +293,8 @@ logLik(fit)      # log-likelihood
 ## -----------------------------------------------------------
 \donttest{
 fit2 <- fitverse(x,
+                 dists     = c("gamma", "lognormal", "weibull",
+                               "normal", "loglogistic"),
                  method    = c("MLE", "MOM", "LMOM"),
                  criterion = "BIC",
                  plot      = FALSE,
@@ -301,13 +303,15 @@ summary(fit2)
 }
 
 ## -----------------------------------------------------------
-## Example 3: Automatic best-fit selection across all distributions
+## Example 3: Best-fit selection across a range of right-skewed families
 ## -----------------------------------------------------------
 \donttest{
 set.seed(7)
 x3 <- rlnorm(500, meanlog = 1.5, sdlog = 0.6)
 
 fit3 <- fitverse(x3,
+                 dists   = c("lognormal", "gamma", "weibull",
+                              "loglogistic", "pareto", "invgamma"),
                  xlab    = "Insurance claim size",
                  method  = "MLE",
                  plot    = FALSE,
@@ -319,7 +323,10 @@ fit3$ranking[1:5, c("Distribution","Method","AIC","Delta_AIC","AD_p")]
 ## Example 4: Accessing the data summary
 ## -----------------------------------------------------------
 \donttest{
-fit4 <- fitverse(x, plot = FALSE, verbose = FALSE)
+fit4 <- fitverse(x,
+                 dists   = c("gamma", "lognormal", "weibull"),
+                 plot    = FALSE,
+                 verbose = FALSE)
 fit4$data_summary$mean
 fit4$data_summary$skewness
 }

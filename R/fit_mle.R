@@ -2217,19 +2217,25 @@ fit_mle <- function(x, dist_key) {
 
 #' MLE for NIG: uses nigFit() if GeneralizedHyperbolic is available,
 #' otherwise falls back to reparametrized pure-R optimizer.
+#'
+#' nigFit() can hang indefinitely on macOS x86_64 due to threading conflicts
+#' in the underlying Fortran routines.  A 30-second elapsed-time guard via
+#' setTimeLimit() catches the hang as an error and falls back to the pure-R
+#' implementation.  This matches the same guard used in gof_tests.R.
 #' @keywords internal
 .mle_nig <- function(x, entry) {
   n <- length(x)
   # Try dedicated fitter from GeneralizedHyperbolic
   if (requireNamespace("GeneralizedHyperbolic", quietly = TRUE)) {
-    fit <- tryCatch(
+    fit <- tryCatch({
+      setTimeLimit(cpu = Inf, elapsed = 30, transient = TRUE)
       suppressMessages(
         do.call(getExportedValue("GeneralizedHyperbolic", "nigFit"),
                 list(x, method = "BFGS", silent = TRUE,
                      control = list(maxit = 500)))
-      ),
-      error = function(e) NULL
-    )
+      )
+    }, error = function(e) NULL)
+    setTimeLimit(cpu = Inf, elapsed = Inf, transient = FALSE)
     if (!is.null(fit)) {
       co <- tryCatch(coef(fit), error = function(e) NULL)
       if (!is.null(co) && length(co) >= 4) {
@@ -2339,18 +2345,21 @@ fit_mle <- function(x, dist_key) {
 
 #' MLE for GHyp: uses ghypFit() if GeneralizedHyperbolic is available,
 #' otherwise falls back to reparametrized pure-R optimizer.
+#'
+#' Same elapsed-time guard as .mle_nig: ghypFit() can hang on macOS x86_64.
 #' @keywords internal
 .mle_ghyp <- function(x, entry) {
   n <- length(x)
   if (requireNamespace("GeneralizedHyperbolic", quietly = TRUE)) {
-    fit <- tryCatch(
+    fit <- tryCatch({
+      setTimeLimit(cpu = Inf, elapsed = 30, transient = TRUE)
       suppressMessages(
         do.call(getExportedValue("GeneralizedHyperbolic", "ghypFit"),
                 list(x, method = "BFGS", silent = TRUE,
                      control = list(maxit = 500)))
-      ),
-      error = function(e) NULL
-    )
+      )
+    }, error = function(e) NULL)
+    setTimeLimit(cpu = Inf, elapsed = Inf, transient = FALSE)
     if (!is.null(fit)) {
       co <- tryCatch(coef(fit), error = function(e) NULL)
       if (!is.null(co) && length(co) >= 5) {

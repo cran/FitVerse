@@ -166,6 +166,13 @@ coef.fitverse <- function(object, ...) {
   object$best_fit$params
 }
 
+#' @export
+#' @method coef fitverse_censored
+#' @noRd
+coef.fitverse_censored <- function(object, ...) {
+  object$fits[[1L]]$par
+}
+
 
 # -- logLik.fitverse -----------------------------------------------------------
 
@@ -276,6 +283,12 @@ ranking <- function(object, ...) UseMethod("ranking")
 #' @noRd
 ranking.fitverse <- function(object, ...) {
   object$ranking
+}
+
+#' @export
+#' @method ranking fitverse_censored
+ranking.fitverse_censored <- function(object, ...) {
+  object$rankings
 }
 
 

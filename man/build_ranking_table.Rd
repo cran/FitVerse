@@ -4,12 +4,16 @@
 \alias{build_ranking_table}
 \title{Summarise all fit results into a ranked comparison table}
 \usage{
-build_ranking_table(fits, criterion = "AIC")
+build_ranking_table(fits, criterion = "AIC", dedup = TRUE)
 }
 \arguments{
 \item{fits}{Named list of fit-result lists (from fit_mle/mom/lmom).}
 
 \item{criterion}{Character, either "AIC" (default) or "BIC".}
+
+\item{dedup}{Logical (default \code{TRUE}). When \code{TRUE}, only the
+best-ranked fit is retained for each distribution family when multiple
+estimation methods produced a valid result.}
 }
 \value{
 A data frame ranked by GoF tier then AIC/BIC (GoF composite score

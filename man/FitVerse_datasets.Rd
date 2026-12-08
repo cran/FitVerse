@@ -92,7 +92,11 @@ x <- read.csv(path, comment.char = "#")$peak_flow_m3s
 summary(x)
 
 \donttest{
-fit <- fitverse(x, xlab = "Peak flow (m3/s)", plot = FALSE)
+fit <- fitverse(x,
+               dists = c("gev", "gumbel", "gamma", "lognormal", "weibull"),
+               xlab  = "Peak flow (m3/s)",
+               plot  = FALSE,
+               verbose = FALSE)
 print(fit)
 }
 

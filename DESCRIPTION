@@ -1,8 +1,8 @@
 Package: FitVerse
 Type: Package
 Title: Parametric Distribution Fitting and Analysis
-Version: 1.0-5
-Date: 2026-12-01
+Version: 1.0-6
+Date: 2026-12-08
 Authors@R: c(
     person("Karuna G.", "Reddy",
            email   = "karuna.reddy@auckland.ac.nz",
@@ -51,10 +51,10 @@ Suggests: shiny (>= 1.7.0), bslib (>= 0.5.0), DT, plotly (>= 4.10.0),
 VignetteBuilder: knitr
 NeedsCompilation: no
 Config/roxygen2/version: 8.0.0
-Packaged: 2026-12-01 00:18:24 UTC; karunareddy
+Packaged: 2026-12-08 04:21:34 UTC; karunareddy
 Author: Karuna G. Reddy [aut, cre] (ORCID:
     <https://orcid.org/0000-0002-9467-4668>),
   M. G. M. Khan [aut] (ORCID: <https://orcid.org/0000-0001-5400-9703>)
 Maintainer: Karuna G. Reddy <karuna.reddy@auckland.ac.nz>
 Repository: CRAN
-Date/Publication: 2026-12-01 00:40:02 UTC
+Date/Publication: 2026-12-08 06:10:10 UTC

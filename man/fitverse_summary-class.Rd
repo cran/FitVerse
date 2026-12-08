@@ -42,7 +42,8 @@ An object of class \code{"fitverse_summary"}, a list with components:
 \donttest{
   set.seed(1)
   x   <- rgamma(200, shape = 2, rate = 0.5)
-  fit <- fitverse(x)
+  fit <- fitverse(x, dists = c("gamma", "lognormal", "weibull"),
+                  plot = FALSE, verbose = FALSE)
 
   # Assign without printing:
   s <- summary(fit)

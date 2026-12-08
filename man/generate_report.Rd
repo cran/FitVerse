@@ -98,7 +98,11 @@ report. \cr
 \donttest{
 set.seed(42)
 x <- rgamma(300, shape = 2, rate = 0.5)
-fit <- fitverse(x, xlab = "Waiting time (s)", plot = FALSE, verbose = FALSE)
+fit <- fitverse(x,
+               dists   = c("gamma", "lognormal", "weibull"),
+               xlab    = "Waiting time (s)",
+               plot    = FALSE,
+               verbose = FALSE)
 
 # Write report to a temporary directory so no files are left in the working dir
 path <- generate_report(fit,

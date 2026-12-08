@@ -30,7 +30,8 @@ A data frame with columns including \code{Rank}, \code{Distribution},
 \donttest{
   set.seed(1)
   x   <- rgamma(200, shape = 2, rate = 0.5)
-  fit <- fitverse(x)
+  fit <- fitverse(x, dists = c("gamma", "lognormal", "weibull"),
+                  plot = FALSE, verbose = FALSE)
   r   <- ranking(fit)
   head(r)
 }
