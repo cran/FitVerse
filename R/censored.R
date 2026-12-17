@@ -40,7 +40,7 @@
 #   University of the South Pacific, Fiji
 #
 # Package : FitVerse
-# Version : 1.0-5
+# Version : 1.1-0
 # Date    : 2026-06-24
 # License : GPL (>= 3)
 # ============================================================

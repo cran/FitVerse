@@ -19,7 +19,10 @@ fitverse_batch(data,
                cols      = NULL,
                dists     = "all",
                method    = "MLE",
-               criterion = "AIC",
+               criterion = NULL,
+               cv_folds = 5L,
+               cv_repeats = 2L,
+               cv_seed = 1L,
                top_n     = 3L,
                plot      = FALSE,
                progress  = NULL,
@@ -48,8 +51,12 @@ fitverse_batch(data,
     a character vector of multiple methods.  Default \code{"MLE"}.
   }
   \item{criterion}{
-    \code{"AIC"} or \code{"BIC"}.  Default \code{"AIC"}.
+    \code{"AIC"}, \code{"BIC"}, or \code{"CV_LOG_SCORE"}; defaults based
+    on the requested estimator(s).
   }
+  \item{cv_folds}{Number of cross-validation folds. Default 5.}
+  \item{cv_repeats}{Number of fold repetitions. Default 2.}
+  \item{cv_seed}{Random seed for fold construction. Default 1.}
   \item{top_n}{
     Integer: number of top-ranked distributions stored in each fit.
     Default \code{3}.
@@ -112,13 +119,9 @@ An S3 object of class \code{"fitverse_batch"} with elements:
 
 \examples{
 \donttest{
-# Fit selected numeric columns of the airquality dataset using a small
-# distribution family set for speed
+# Fit all numeric columns of the airquality dataset
 data(airquality)
 batch <- fitverse_batch(airquality,
-                        cols    = c("Ozone", "Temp"),
-                        dists   = c("normal", "gamma", "lognormal",
-                                    "weibull", "loglogistic"),
                         method  = "MLE",
                         verbose = FALSE)
 print(batch)

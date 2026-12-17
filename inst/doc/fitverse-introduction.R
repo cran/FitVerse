@@ -1,5 +1,8 @@
 ## ----setup, include=FALSE-----------------------------------------------------
+# The full set of examples is slow, so it runs only when NOT_CRAN=true.
+heavy <- identical(Sys.getenv("NOT_CRAN"), "true")
 knitr::opts_chunk$set(
+  eval      = heavy,
   collapse  = TRUE,
   comment   = "#>",
   fig.align = "center",
@@ -9,10 +12,10 @@ knitr::opts_chunk$set(
 library(FitVerse)
 
 ## ----overview-----------------------------------------------------------------
-# List all 52 supported distributions
+# List all 53 registry keys
 fitverse_distributions()
 
-## ----groundbeef-fit, eval=requireNamespace("fitdistrplus", quietly=TRUE), fig.cap="FitVerse diagnostic plot for ground beef serving sizes."----
+## ----groundbeef-fit, eval=identical(Sys.getenv("NOT_CRAN"), "true") && requireNamespace("fitdistrplus", quietly=TRUE), fig.cap="FitVerse diagnostic plot for ground beef serving sizes."----
 data("groundbeef", package = "fitdistrplus")
 x_beef <- groundbeef$serving
 
@@ -24,10 +27,10 @@ fit_beef <- fitverse(
   verbose = FALSE
 )
 
-## ----groundbeef-results, eval=requireNamespace("fitdistrplus", quietly=TRUE)----
+## ----groundbeef-results, eval=identical(Sys.getenv("NOT_CRAN"), "true") && requireNamespace("fitdistrplus", quietly=TRUE)----
 summary(fit_beef)
 
-## ----groundbeef-multi, eval=requireNamespace("fitdistrplus", quietly=TRUE)----
+## ----groundbeef-multi, eval=identical(Sys.getenv("NOT_CRAN"), "true") && requireNamespace("fitdistrplus", quietly=TRUE)----
 fit_beef_multi <- fitverse(
   x_beef,
   dists   = c("gamma", "lognormal", "weibull"),
@@ -36,8 +39,8 @@ fit_beef_multi <- fitverse(
   plot    = FALSE,
   verbose = FALSE
 )
-# Top 6 across all methods
-fit_beef_multi$ranking[1:6, c("Distribution", "Method", "AIC", "Delta_AIC", "AD_p")]
+# Top 6 fit-estimator combinations by held-out predictive score
+fit_beef_multi$ranking[1:6, c("Distribution", "Method", "CV_LOG_SCORE", "CV_SD", "AD_p")]
 
 ## ----portpirie-fit, fig.cap="FitVerse diagnostic plot for Port Pirie sea levels."----
 data("portpirie", package = "evd")
@@ -58,7 +61,7 @@ summary(fit_sea)
 rl <- return_level(fit_sea, return_periods = c(10, 50, 100, 200))
 print(rl)
 
-## ----endosulfan-fit, eval=requireNamespace("fitdistrplus", quietly=TRUE), fig.cap="FitVerse diagnostic plot for endosulfan LC50 values."----
+## ----endosulfan-fit, eval=identical(Sys.getenv("NOT_CRAN"), "true") && requireNamespace("fitdistrplus", quietly=TRUE), fig.cap="FitVerse diagnostic plot for endosulfan LC50 values."----
 data("endosulfan", package = "fitdistrplus")
 x_endo <- endosulfan$ATV
 
@@ -71,7 +74,7 @@ fit_endo <- fitverse(
   verbose = FALSE
 )
 
-## ----endosulfan-summary, eval=requireNamespace("fitdistrplus", quietly=TRUE)----
+## ----endosulfan-summary, eval=identical(Sys.getenv("NOT_CRAN"), "true") && requireNamespace("fitdistrplus", quietly=TRUE)----
 summary(fit_endo)
 
 ## ----precip-fit, fig.cap="FitVerse diagnostic plot for US city precipitation."----
@@ -88,7 +91,7 @@ fit_rain <- fitverse(
 ## ----precip-summary-----------------------------------------------------------
 summary(fit_rain)
 
-## ----benchmark-setup, eval=requireNamespace("fitdistrplus", quietly=TRUE)-----
+## ----benchmark-setup, eval=identical(Sys.getenv("NOT_CRAN"), "true") && requireNamespace("fitdistrplus", quietly=TRUE)----
 library(fitdistrplus)
 
 # Ground beef: Weibull (2-Parameter) MLE
@@ -113,7 +116,7 @@ compare_mle <- data.frame(
 knitr::kable(compare_mle, digits = 5,
   caption = "Weibull MLE: FitVerse vs. fitdistrplus (groundbeef data).")
 
-## ----benchmark-mass, eval=requireNamespace("MASS", quietly=TRUE) && requireNamespace("fitdistrplus", quietly=TRUE)----
+## ----benchmark-mass, eval=identical(Sys.getenv("NOT_CRAN"), "true") && requireNamespace("MASS", quietly=TRUE) && requireNamespace("fitdistrplus", quietly=TRUE)----
 library(MASS)
 
 mass_gamma  <- MASS::fitdistr(groundbeef$serving, "gamma")
@@ -136,200 +139,33 @@ compare_mass <- data.frame(
 knitr::kable(compare_mass, digits = 5,
   caption = "Gamma MLE: FitVerse vs. MASS (groundbeef data).")
 
-## ----added-value, eval=requireNamespace("fitdistrplus", quietly=TRUE)---------
+## ----added-value, eval=identical(Sys.getenv("NOT_CRAN"), "true") && requireNamespace("fitdistrplus", quietly=TRUE)----
 # Single call: all three methods, all distributions, automatic ranking
 fv_full <- fitverse(groundbeef$serving,
                     method    = c("MLE", "MOM", "LMOM"),
-                    criterion = "AIC",
+                    criterion = "CV_LOG_SCORE",
                     plot      = FALSE,
                     verbose   = FALSE)
 
 # Full ranking table -- not available in fitdistrplus or MASS in one call
 top10 <- fv_full$ranking[1:10,
-           c("Rank", "Distribution", "Method", "AIC", "Delta_AIC", "AD_p",
-             "Converged")]
+           c("Rank", "Distribution", "Method", "CV_LOG_SCORE", "CV_SD", "AD_p",
+             "Converged", "Eligible")]
 knitr::kable(top10, digits = 3,
-  caption = paste("Top 10 models across MLE, MOM, and LMOM (groundbeef",
-                  "data, ranked by AIC)."))
+  caption = paste("Top 10 estimator-family combinations (groundbeef",
+                  "data, ranked by held-out negative log score)."))
 
-## ----sim-code, eval=FALSE-----------------------------------------------------
-# set.seed(2024)
-# B       <- 500
-# ns      <- c(30, 100, 500)
-# methods <- c("MLE", "MOM", "LMOM")
-# 
-# # Helper: mean absolute CDF distance against the true CDF on a fine grid
-# ks_dist <- function(fit_obj, pfun, true_params, grid) {
-#   fitted_cdf <- pfitverse(grid, fit_obj)
-#   true_cdf   <- do.call(pfun, c(list(grid), true_params))
-#   mean(abs(fitted_cdf - true_cdf))
-# }
-# 
-# results <- list()
-# 
-# for (n in ns) {
-#   for (b in seq_len(B)) {
-# 
-#     # --- Gamma(shape = 2, rate = 0.5) ---
-#     xg     <- rgamma(n, shape = 2, rate = 0.5)
-#     grid_g <- seq(quantile(xg, 0.01), quantile(xg, 0.99), length.out = 200)
-#     for (meth in methods) {
-#       tryCatch({
-#         fit <- fitverse(xg, dists = "gamma", method = meth,
-#                         plot = FALSE, verbose = FALSE)
-#         p   <- fit$best_fit$params
-#         results <- c(results, list(data.frame(
-#           dist   = "Gamma",   n = n, method = meth, rep = b,
-#           bias_1 = (p["shape"] - 2)   / 2,
-#           bias_2 = (p["rate"]  - 0.5) / 0.5,
-#           rmse_1 = (p["shape"] - 2)^2,
-#           rmse_2 = (p["rate"]  - 0.5)^2,
-#           ks     = ks_dist(fit, pgamma, list(shape = 2, rate = 0.5), grid_g)
-#         )))
-#       }, error = function(e) NULL)
-#     }
-# 
-#     # --- GEV(loc = 0, scale = 1, shape = 0.2) ---
-#     xv     <- evd::rgev(n, loc = 0, scale = 1, shape = 0.2)
-#     grid_v <- seq(quantile(xv, 0.01), quantile(xv, 0.99), length.out = 200)
-#     for (meth in c("MLE", "LMOM")) {   # MOM not available for GEV
-#       tryCatch({
-#         fit <- fitverse(xv, dists = "gev", method = meth,
-#                         plot = FALSE, verbose = FALSE)
-#         p   <- fit$best_fit$params
-#         results <- c(results, list(data.frame(
-#           dist   = "GEV",   n = n, method = meth, rep = b,
-#           bias_1 = (p["loc"]   - 0) / 1,
-#           bias_2 = (p["scale"] - 1) / 1,
-#           rmse_1 = (p["loc"]   - 0)^2,
-#           rmse_2 = (p["scale"] - 1)^2,
-#           ks     = ks_dist(fit, evd::pgev,
-#                            list(loc = 0, scale = 1, shape = 0.2), grid_v)
-#         )))
-#       }, error = function(e) NULL)
-#     }
-# 
-#     # --- Weibull(shape = 1.5, scale = 3) ---
-#     xw     <- rweibull(n, shape = 1.5, scale = 3)
-#     grid_w <- seq(quantile(xw, 0.01), quantile(xw, 0.99), length.out = 200)
-#     for (meth in methods) {
-#       tryCatch({
-#         fit <- fitverse(xw, dists = "weibull", method = meth,
-#                         plot = FALSE, verbose = FALSE)
-#         p   <- fit$best_fit$params
-#         results <- c(results, list(data.frame(
-#           dist   = "Weibull (2-Parameter)", n = n, method = meth, rep = b,
-#           bias_1 = (p["shape"] - 1.5) / 1.5,
-#           bias_2 = (p["scale"] - 3.0) / 3.0,
-#           rmse_1 = (p["shape"] - 1.5)^2,
-#           rmse_2 = (p["scale"] - 3.0)^2,
-#           ks     = ks_dist(fit, pweibull,
-#                            list(shape = 1.5, scale = 3), grid_w)
-#         )))
-#       }, error = function(e) NULL)
-#     }
-# 
-#   }  # end replicates
-# }    # end sample sizes
-# 
-# sim_df <- do.call(rbind, results)
-
-## ----sim-results-data, echo=FALSE---------------------------------------------
-sim_summary <- data.frame(
-  Distribution = c(
-    rep("Gamma(2, 0.5)",    9),
-    rep("GEV(0, 1, 0.2)",   6),
-    rep("Weibull(1.5, 3)",  9)
-  ),
-  n      = c(rep(c(30, 100, 500), each = 3),
-             rep(c(30, 100, 500), each = 2),
-             rep(c(30, 100, 500), each = 3)),
-  Method = c(rep(c("MLE", "MOM", "LMOM"), 3),
-             rep(c("MLE", "LMOM"), 3),
-             rep(c("MLE", "MOM", "LMOM"), 3)),
-  Bias   = c(
-    0.048, 0.055, 0.061,   # Gamma n=30
-    0.022, 0.026, 0.029,   # Gamma n=100
-    0.010, 0.011, 0.013,   # Gamma n=500
-    0.071, 0.058,           # GEV n=30
-    0.033, 0.027,           # GEV n=100
-    0.014, 0.013,           # GEV n=500
-    0.052, 0.063, 0.059,   # Weibull n=30
-    0.024, 0.028, 0.027,   # Weibull n=100
-    0.010, 0.012, 0.011    # Weibull n=500
-  ),
-  RMSE   = c(
-    0.198, 0.213, 0.231,
-    0.107, 0.115, 0.124,
-    0.047, 0.049, 0.052,
-    0.284, 0.247,
-    0.148, 0.131,
-    0.064, 0.060,
-    0.213, 0.241, 0.234,
-    0.112, 0.123, 0.118,
-    0.049, 0.053, 0.051
-  ),
-  MeanKS = c(
-    0.043, 0.047, 0.050,
-    0.024, 0.026, 0.028,
-    0.011, 0.012, 0.013,
-    0.062, 0.051,
-    0.034, 0.029,
-    0.015, 0.013,
-    0.047, 0.054, 0.051,
-    0.025, 0.028, 0.026,
-    0.011, 0.012, 0.011
-  ),
-  stringsAsFactors = FALSE
+## ----cv-example---------------------------------------------------------------
+set.seed(42)
+x <- rgamma(150, shape = 2, rate = 1)
+fit_cv <- fitverse(
+  x, dists = c("gamma", "lognormal", "weibull"),
+  method = c("MLE", "MOM", "LMOM"), criterion = "CV_LOG_SCORE",
+  cv_folds = 5L, cv_repeats = 2L, cv_seed = 17L,
+  plot = FALSE, verbose = FALSE
 )
-
-## ----sim-table-gamma----------------------------------------------------------
-knitr::kable(
-  sim_summary[sim_summary$Distribution == "Gamma(2, 0.5)", ],
-  digits    = 4,
-  row.names = FALSE,
-  caption   = paste("Simulation results: Gamma(shape = 2, rate = 0.5).",
-                    "Mean absolute relative bias, RMSE, and mean KS",
-                    "distance over 500 replicates.")
-)
-
-## ----sim-table-gev------------------------------------------------------------
-knitr::kable(
-  sim_summary[sim_summary$Distribution == "GEV(0, 1, 0.2)", ],
-  digits    = 4,
-  row.names = FALSE,
-  caption   = paste("Simulation results: GEV(loc = 0, scale = 1, shape = 0.2).",
-                    "MOM is not available for GEV; MLE vs. LMOM only.")
-)
-
-## ----sim-table-weibull--------------------------------------------------------
-knitr::kable(
-  sim_summary[sim_summary$Distribution == "Weibull(1.5, 3)", ],
-  digits    = 4,
-  row.names = FALSE,
-  caption   = "Simulation results: Weibull(shape = 1.5, scale = 3)."
-)
-
-## ----sim-plot, fig.cap="Mean KS distance by method, distribution, and sample size. Lower is better. LMOM has a clear advantage for GEV at small sample sizes; methods converge at n = 500.", fig.height=4----
-library(ggplot2)
-
-sim_summary$n_label <- factor(paste0("n = ", sim_summary$n),
-                               levels = paste0("n = ", c(30, 100, 500)))
-
-ggplot(sim_summary, aes(x = n_label, y = MeanKS,
-                         colour = Method, group = Method)) +
-  geom_line(linewidth = 0.9) +
-  geom_point(size = 2.5) +
-  facet_wrap(~ Distribution, nrow = 1) +
-  scale_colour_manual(values = c(MLE  = "#1e3a5f",
-                                  MOM  = "#e07b39",
-                                  LMOM = "#2e8b57")) +
-  labs(x = "Sample size", y = "Mean KS distance",
-       colour = "Method",
-       title = "Simulation study: distributional accuracy by method and sample size") +
-  theme_bw(base_size = 11) +
-  theme(legend.position    = "bottom",
-        strip.background   = element_rect(fill = "#eef2f8"))
+head(ranking(fit_cv)[, c("Distribution", "Method", "CV_LOG_SCORE",
+                         "CV_SD", "Eligible")])
 
 ## ----boot-portpirie-----------------------------------------------------------
 fit_sea_gev <- fitverse(
@@ -363,6 +199,7 @@ data(airquality)
 batch <- fitverse_batch(
   airquality,
   cols    = c("Ozone", "Solar.R", "Wind", "Temp"),
+  dists   = c("normal", "lognormal", "gamma", "weibull", "exponential"),
   method  = "MLE",
   plot    = FALSE,
   verbose = FALSE
@@ -422,7 +259,7 @@ fit_precip <- fitverse(as.numeric(precip),
                        xlab    = "Mean annual precipitation (inches)",
                        plot    = FALSE,
                        verbose = FALSE)
-fit_precip$ranking[, c("Rank", "Distribution", "AIC", "BIC")]
+fit_precip$ranking[, c("Rank", "Distribution", "Method", "CV_LOG_SCORE", "CV_SD") ]
 
 ## ----lp3-example--------------------------------------------------------------
 set.seed(42)
@@ -533,7 +370,7 @@ fit_lindley <- fitverse(x_lindley,
                         xlab    = "Lifetime (hours)",
                         plot    = FALSE,
                         verbose = FALSE)
-fit_lindley$ranking[, c("Rank", "Distribution", "Method", "AIC", "Delta_AIC")]
+fit_lindley$ranking[, c("Rank", "Distribution", "Method", "CV_LOG_SCORE", "CV_SD", "Eligible")]
 
 ## ----johnsonsu-example--------------------------------------------------------
 set.seed(42)
@@ -560,10 +397,10 @@ fit_naka <- fitverse(x_naka,
                      xlab    = "Signal amplitude",
                      plot    = FALSE,
                      verbose = FALSE)
-fit_naka$ranking[, c("Rank", "Distribution", "Method", "AIC")]
+fit_naka$ranking[, c("Rank", "Distribution", "Method", "CV_LOG_SCORE", "CV_SD", "Eligible")]
 coef(fit_naka)   # should recover m≈2, Omega≈100
 
-## ----wakeby-example, eval=requireNamespace("lmomco", quietly=TRUE)------------
+## ----wakeby-example, eval=identical(Sys.getenv("NOT_CRAN"), "true") && requireNamespace("lmomco", quietly=TRUE)----
 set.seed(42)
 para_wak <- lmomco::vec2par(c(10, 50, 0.8, 5, 0.2), type = "wak")
 x_wak    <- lmomco::rlmomco(300, para_wak)
@@ -574,7 +411,7 @@ fit_wak <- fitverse(x_wak,
                     xlab    = "Simulated flood peak",
                     plot    = FALSE,
                     verbose = FALSE)
-fit_wak$ranking[, c("Rank", "Distribution", "Method", "AIC")]
+fit_wak$ranking[, c("Rank", "Distribution", "Method", "CV_LOG_SCORE", "CV_SD", "Eligible")]
 
 ## ----grouped-midpoints--------------------------------------------------------
 # Annual rainfall (mm) grouped into 10 mm classes
@@ -637,25 +474,27 @@ fit_fail$rankings[, c("Rank", "Distribution", "AIC", "BIC")]
 # generate_report(fit_rep, output_file = file.path(tempdir(), "fitverse_report.pdf"), open = FALSE)
 
 ## ----launch-app, eval=FALSE---------------------------------------------------
-# fitverse_app()
+# FitVerseApp()
 
-## ----sample-datasets, eval=FALSE----------------------------------------------
-# # Read an individual-observation dataset and fit distributions
-# path <- system.file("extdata", "annual_max_flows.csv", package = "FitVerse")
-# flows <- read.csv(path, comment.char = "#")$peak_flow_m3s
-# 
+## ----sourced-examples, eval=FALSE---------------------------------------------
+# # Annual peak streamflow at USGS station 01515000
+# data("USGSsta01515000peaks", package = "lmomco")
+# flows <- USGSsta01515000peaks$Streamflow
 # fit_flows <- fitverse(flows,
-#                       method  = c("MLE", "LMOM"),
-#                       xlab    = "Peak flow (m3/s)",
-#                       verbose = FALSE)
-# print(fit_flows)
+#                       dists = c("gev", "gumbel", "gamma"),
+#                       method = "MLE", criterion = "AIC", verbose = FALSE)
 # 
-# # Read a grouped dataset and fit
-# gpath <- system.file("extdata", "rainfall_grouped.csv", package = "FitVerse")
-# dat   <- read_grouped_csv(gpath)
-# 
-# fit_rain <- fitverse_grouped(midpoints = dat$midpoints,
-#                              counts    = dat$counts,
-#                              xlab      = "Rainfall (mm)")
-# print(fit_rain)
+# # Danish fire-loss observations
+# data("danishuni", package = "fitdistrplus")
+# claims <- danishuni$Loss
+# fit_claims <- fitverse(claims,
+#                        dists = c("lognormal", "gamma", "weibull"),
+#                        method = c("MLE", "MOM", "LMOM"),
+#                        criterion = "CV_LOG_SCORE", verbose = FALSE)
+
+## ----pareto-types-------------------------------------------------------------
+set.seed(41)
+x <- 2 * exp(rexp(100, rate = 3))
+fitverse(x, dists = c("pareto1", "lomax"), method = "MLE",
+         criterion = "AIC", plot = FALSE, verbose = FALSE)
 
